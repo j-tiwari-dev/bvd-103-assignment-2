@@ -1,0 +1,98 @@
+name: Assignment 8 Docker Publish
+
+on:
+  push:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: books-api
+            dockerfile: services/books-api/Dockerfile
+          - service: warehouse-api
+            dockerfile: services/warehouse-api/Dockerfile
+          - service: orders-api
+            dockerfile: services/orders-api/Dockerfile
+          - service: swagger-api
+            dockerfile: services/swagger-api/Dockerfile
+          - service: frontend
+            dockerfile: Dockerfile.frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Generate frontend SDK
+        run: |
+          npm ci
+          for service in books-api warehouse-api orders-api; do
+            (
+              cd "services/$service"
+              npx tsoa routes
+              npx tsoa spec
+            )
+          done
+          node services/swagger-api/src/combine-swagger.cjs
+          npx openapi-generator-cli generate \
+            -i services/swagger-api/build/swagger.json \
+            -g typescript-fetch \
+            -o generated-client
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set image name
+        id: image
+        shell: bash
+        run: |
+          echo "name=ghcr.io/${GITHUB_REPOSITORY,,}/${{ matrix.service }}" >> "$GITHUB_OUTPUT"
+
+      - name: Generate Docker tags
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.image.outputs.name }}
+          tags: |
+            type=ref,event=branch
+            type=sha
+            type=ref,event=tag
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+            type=raw,value=${{ github.event.release.tag_name }},enable=${{ github.event_name == 'release' }}
+
+      - name: Build and publish
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
