@@ -1,0 +1,131 @@
+services:
+  mongo-books:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_books_data:/data/db
+    networks:
+      - books-network
+  mongo-warehouse:
+    image: mongo:7
+    restart: unless-stopped
+    command:
+      - mongod
+      - --replSet
+      - rs0
+      - --bind_ip_all
+    volumes:
+      - mongo_warehouse_data:/data/db
+    networks:
+      - books-network
+  mongo-orders:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_orders_data:/data/db
+    networks:
+      - books-network
+  rabbitmq:
+    image: rabbitmq:4-management
+    restart: unless-stopped
+    ports:
+      - 15672:15672
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - books-network
+  books-api:
+    image: ghcr.io/j-tiwari-dev/bvd-103-assignment-2/books-api:assignment-8
+    environment:
+      PORT: '3000'
+      MONGODB_URL: mongodb://mongo-books:27017
+      RABBITMQ_URL: amqp://rabbitmq:5672
+    networks: &id001
+      - books-network
+    restart: unless-stopped
+    working_dir: /workspace/services/books-api
+    command: npm run start
+    ports:
+      - 3001:3000
+    depends_on:
+      mongo-books:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+  warehouse-api:
+    image: ghcr.io/j-tiwari-dev/bvd-103-assignment-2/warehouse-api:assignment-8
+    environment:
+      PORT: '3000'
+      MONGODB_URL: mongodb://mongo-warehouse:27017/?replicaSet=rs0
+      RABBITMQ_URL: amqp://rabbitmq:5672
+    networks: *id001
+    restart: unless-stopped
+    working_dir: /workspace/services/warehouse-api
+    command: npm run start
+    ports:
+      - 3002:3000
+    depends_on:
+      mongo-warehouse:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+  orders-api:
+    image: ghcr.io/j-tiwari-dev/bvd-103-assignment-2/orders-api:assignment-8
+    environment:
+      PORT: '3000'
+      MONGODB_URL: mongodb://mongo-orders:27017
+      RABBITMQ_URL: amqp://rabbitmq:5672
+    networks: *id001
+    restart: unless-stopped
+    working_dir: /workspace/services/orders-api
+    command: npm run start
+    ports:
+      - 3003:3000
+    depends_on:
+      mongo-orders:
+        condition: service_started
+      rabbitmq:
+        condition: service_started
+  swagger-api:
+    image: ghcr.io/j-tiwari-dev/bvd-103-assignment-2/swagger-api:assignment-8
+    environment:
+      PORT: '3000'
+      RABBITMQ_URL: amqp://rabbitmq:5672
+    networks: *id001
+    restart: unless-stopped
+    working_dir: /workspace/services/swagger-api
+    command: npm run start
+    ports:
+      - 3004:3000
+    depends_on: {}
+  frontend:
+    image: ghcr.io/j-tiwari-dev/bvd-103-assignment-2/frontend:assignment-8
+    restart: unless-stopped
+    expose:
+      - '9080'
+    depends_on: {}
+    networks:
+      - books-network
+  nginx:
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - 8081:8080
+    volumes:
+      - ./nginx.assignment7.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - books-api
+      - warehouse-api
+      - orders-api
+      - swagger-api
+      - frontend
+    networks:
+      - books-network
+volumes:
+  mongo_books_data: null
+  mongo_warehouse_data: null
+  mongo_orders_data: null
+  rabbitmq_data: null
+networks:
+  books-network:
+    driver: bridge
