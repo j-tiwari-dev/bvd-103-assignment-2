@@ -447,3 +447,34 @@ round-robin load balancing, and HTTP caching.
 Assignment 7 extends the application with independently deployed
 services, RabbitMQ messaging, separate databases, and
 event-driven synchronization.
+@'
+
+## Assignment 8: Containerization and Deployment
+
+### Overview
+
+Assignment 8 builds on Assignment 7 by packaging the McMasterful Books application into reusable Docker images and publishing them to GitHub Container Registry (GHCR).
+
+### Containerized Services
+
+The application includes five custom Docker images:
+
+- Books API
+- Warehouse API
+- Orders API
+- Swagger API
+- McMasterful Books frontend with the custom adapter
+
+Supporting services include MongoDB, RabbitMQ, and Nginx.
+
+### Build Docker Images Locally
+
+From the repository root:
+
+```bash
+docker build -f services/books-api/Dockerfile -t assignment8-books-api .
+docker build -f services/warehouse-api/Dockerfile -t assignment8-warehouse-api .
+docker build -f services/orders-api/Dockerfile -t assignment8-orders-api .
+docker build -f services/swagger-api/Dockerfile -t assignment8-swagger-api .
+docker build -f Dockerfile.frontend -t assignment8-frontend .
+```
