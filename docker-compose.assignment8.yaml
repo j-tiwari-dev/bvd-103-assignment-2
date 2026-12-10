@@ -3,37 +3,37 @@ services:
     image: mongo:7
     restart: unless-stopped
     volumes:
-    - mongo_books_data:/data/db
+      - mongo_books_data:/data/db
     networks:
-    - books-network
+      - books-network
   mongo-warehouse:
     image: mongo:7
     restart: unless-stopped
     command:
-    - mongod
-    - --replSet
-    - rs0
-    - --bind_ip_all
+      - mongod
+      - --replSet
+      - rs0
+      - --bind_ip_all
     volumes:
-    - mongo_warehouse_data:/data/db
+      - mongo_warehouse_data:/data/db
     networks:
-    - books-network
+      - books-network
   mongo-orders:
     image: mongo:7
     restart: unless-stopped
     volumes:
-    - mongo_orders_data:/data/db
+      - mongo_orders_data:/data/db
     networks:
-    - books-network
+      - books-network
   rabbitmq:
     image: rabbitmq:4-management
     restart: unless-stopped
     ports:
-    - 15672:15672
+      - 15672:15672
     volumes:
-    - rabbitmq_data:/var/lib/rabbitmq
+      - rabbitmq_data:/var/lib/rabbitmq
     networks:
-    - books-network
+      - books-network
   books-api:
     image: assignment8-books-api:latest
     environment:
@@ -41,12 +41,12 @@ services:
       MONGODB_URL: mongodb://mongo-books:27017
       RABBITMQ_URL: amqp://rabbitmq:5672
     networks: &id001
-    - books-network
+      - books-network
     restart: unless-stopped
     working_dir: /workspace/services/books-api
     command: npm run start
     ports:
-    - 3001:3000
+      - 3001:3000
     depends_on:
       mongo-books:
         condition: service_started
@@ -63,7 +63,7 @@ services:
     working_dir: /workspace/services/warehouse-api
     command: npm run start
     ports:
-    - 3002:3000
+      - 3002:3000
     depends_on:
       mongo-warehouse:
         condition: service_started
@@ -80,7 +80,7 @@ services:
     working_dir: /workspace/services/orders-api
     command: npm run start
     ports:
-    - 3003:3000
+      - 3003:3000
     depends_on:
       mongo-orders:
         condition: service_started
@@ -96,31 +96,31 @@ services:
     working_dir: /workspace/services/swagger-api
     command: npm run start
     ports:
-    - 3004:3000
+      - 3004:3000
     depends_on: {}
   frontend:
     image: assignment8-frontend:latest
     restart: unless-stopped
     expose:
-    - '9080'
+      - '9080'
     depends_on: {}
     networks:
-    - books-network
+      - books-network
   nginx:
     image: nginx:alpine
     restart: unless-stopped
     ports:
-    - 8081:8080
+      - 8081:8080
     volumes:
-    - ./nginx.assignment7.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx.assignment7.conf:/etc/nginx/nginx.conf:ro
     depends_on:
-    - books-api
-    - warehouse-api
-    - orders-api
-    - swagger-api
-    - frontend
+      - books-api
+      - warehouse-api
+      - orders-api
+      - swagger-api
+      - frontend
     networks:
-    - books-network
+      - books-network
 volumes:
   mongo_books_data: null
   mongo_warehouse_data: null
