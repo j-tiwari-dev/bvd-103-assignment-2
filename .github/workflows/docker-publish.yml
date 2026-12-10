@@ -46,6 +46,7 @@ jobs:
 
       - name: Download OpenAPI Generator
         run: |
+          npm ci
           npx openapi-generator-cli version-manager set 7.27.0
           test -f node_modules/@openapitools/openapi-generator-cli/versions/7.27.0.jar
 
