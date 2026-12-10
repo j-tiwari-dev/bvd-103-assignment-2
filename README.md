@@ -83,11 +83,11 @@ Provides combined OpenAPI documentation for the three APIs.
 
 Each API has its own MongoDB server and database.
 
-| Service | Database |
-|---|---|
-| Books API | mcmasterful-books-listings |
+| Service       | Database                    |
+| ------------- | --------------------------- |
+| Books API     | mcmasterful-books-listings  |
 | Warehouse API | mcmasterful-books-warehouse |
-| Orders API | mcmasterful-books-orders |
+| Orders API    | mcmasterful-books-orders    |
 
 The Warehouse MongoDB server uses a single-node replica set named `rs0` to support transactions.
 
@@ -105,20 +105,20 @@ The application uses a topic exchange:
 
 ### Book Events
 
-| Event | Publisher | Purpose |
-|---|---|---|
-| BookAdded | Books API | Synchronize new books |
-| BookUpdated | Books API | Synchronize book changes |
-| BookDeleted | Books API | Synchronize book deletion |
-| BookStocked | Warehouse API | Synchronize stock totals |
+| Event       | Publisher     | Purpose                   |
+| ----------- | ------------- | ------------------------- |
+| BookAdded   | Books API     | Synchronize new books     |
+| BookUpdated | Books API     | Synchronize book changes  |
+| BookDeleted | Books API     | Synchronize book deletion |
+| BookStocked | Warehouse API | Synchronize stock totals  |
 
 ### Order Events
 
-| Event | Publisher | Purpose |
-|---|---|---|
-| OrderFulfilmentRequested | Orders API | Request inventory fulfilment |
-| OrderFulfilled | Warehouse API | Confirm successful fulfilment |
-| OrderFulfilmentFailed | Warehouse API | Report fulfilment failure |
+| Event                    | Publisher     | Purpose                       |
+| ------------------------ | ------------- | ----------------------------- |
+| OrderFulfilmentRequested | Orders API    | Request inventory fulfilment  |
+| OrderFulfilled           | Warehouse API | Confirm successful fulfilment |
+| OrderFulfilmentFailed    | Warehouse API | Report fulfilment failure     |
 
 ## Order Fulfilment Process
 
@@ -210,23 +210,23 @@ Inside MongoDB, run:
 
 ```javascript
 rs.initiate({
-  _id: "rs0",
+  _id: 'rs0',
   members: [
     {
       _id: 0,
-      host: "mongo-warehouse:27017"
-    }
-  ]
-})
+      host: 'mongo-warehouse:27017',
+    },
+  ],
+});
 ```
 
 Verify:
 
 ```javascript
-rs.status().members.map(m => ({
+rs.status().members.map((m) => ({
   name: m.name,
-  state: m.stateStr
-}))
+  state: m.stateStr,
+}));
 ```
 
 The Warehouse MongoDB instance should report `PRIMARY`.
@@ -236,7 +236,7 @@ If the replica set is already initialized, do not initialize it again.
 Exit MongoDB:
 
 ```javascript
-exit
+exit;
 ```
 
 ### Stop Assignment 7
@@ -249,24 +249,24 @@ Do not use `down -v` unless you intentionally want to delete persistent database
 
 ## Application URLs
 
-| Component | URL |
-|---|---|
-| Website | http://localhost:8081 |
-| Books API | http://localhost:8081/api/books |
-| Warehouse API | http://localhost:8081/api/warehouse |
-| Orders API | http://localhost:8081/api/orders |
-| Swagger UI | http://localhost:8081/api/docs/ |
-| RabbitMQ Management | http://localhost:15672 |
+| Component           | URL                                 |
+| ------------------- | ----------------------------------- |
+| Website             | http://localhost:8081               |
+| Books API           | http://localhost:8081/api/books     |
+| Warehouse API       | http://localhost:8081/api/warehouse |
+| Orders API          | http://localhost:8081/api/orders    |
+| Swagger UI          | http://localhost:8081/api/docs/     |
+| RabbitMQ Management | http://localhost:15672              |
 
 ### Direct API Ports
 
-| Service | Port |
-|---|---|
-| Books API | 3001 |
-| Warehouse API | 3002 |
-| Orders API | 3003 |
-| Swagger API | 3004 |
-| Nginx | 8081 |
+| Service             | Port  |
+| ------------------- | ----- |
+| Books API           | 3001  |
+| Warehouse API       | 3002  |
+| Orders API          | 3003  |
+| Swagger API         | 3004  |
+| Nginx               | 8081  |
 | RabbitMQ Management | 15672 |
 
 The APIs listen internally on port 3000.
@@ -393,13 +393,13 @@ The following application workflow was manually verified during Assignment 7:
 
 ### Verified Example
 
-| Item | Result |
-|---|---|
-| Initial warehouse inventory | 5 books |
-| Fulfilment quantity | 2 books |
-| Remaining warehouse inventory | 3 books |
-| Final order status | Fulfilled |
-| Books API synchronized stock | 3 books |
+| Item                          | Result    |
+| ----------------------------- | --------- |
+| Initial warehouse inventory   | 5 books   |
+| Fulfilment quantity           | 2 books   |
+| Remaining warehouse inventory | 3 books   |
+| Final order status            | Fulfilled |
+| Books API synchronized stock  | 3 books   |
 
 The frontend was also tested for book browsing, adding a book to the cart, and placing orders.
 
@@ -478,13 +478,13 @@ The main objectives are:
 
 Assignment 8 creates five custom Docker images.
 
-| Service | Dockerfile | Image |
-|---|---|---|
-| Books API | services/books-api/Dockerfile | assignment8-books-api |
+| Service       | Dockerfile                        | Image                     |
+| ------------- | --------------------------------- | ------------------------- |
+| Books API     | services/books-api/Dockerfile     | assignment8-books-api     |
 | Warehouse API | services/warehouse-api/Dockerfile | assignment8-warehouse-api |
-| Orders API | services/orders-api/Dockerfile | assignment8-orders-api |
-| Swagger API | services/swagger-api/Dockerfile | assignment8-swagger-api |
-| Frontend | Dockerfile.frontend | assignment8-frontend |
+| Orders API    | services/orders-api/Dockerfile    | assignment8-orders-api    |
+| Swagger API   | services/swagger-api/Dockerfile   | assignment8-swagger-api   |
+| Frontend      | Dockerfile.frontend               | assignment8-frontend      |
 
 The supporting infrastructure continues to use existing images:
 
@@ -582,20 +582,20 @@ Inside MongoDB:
 
 ```javascript
 rs.initiate({
-  _id: "rs0",
+  _id: 'rs0',
   members: [
     {
       _id: 0,
-      host: "mongo-warehouse:27017"
-    }
-  ]
-})
+      host: 'mongo-warehouse:27017',
+    },
+  ],
+});
 ```
 
 Verify:
 
 ```javascript
-rs.status().members[0].stateStr
+rs.status().members[0].stateStr;
 ```
 
 The expected result is:
@@ -610,10 +610,10 @@ The application uses environment variables to configure connections between serv
 
 Examples include:
 
-| Variable | Purpose |
-|---|---|
-| PORT | API listening port |
-| MONGODB_URL | MongoDB connection string |
+| Variable     | Purpose                    |
+| ------------ | -------------------------- |
+| PORT         | API listening port         |
+| MONGODB_URL  | MongoDB connection string  |
 | RABBITMQ_URL | RabbitMQ connection string |
 
 These variables allow the container images to be configured for different deployment environments.
