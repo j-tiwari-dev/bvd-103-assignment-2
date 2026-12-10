@@ -1,0 +1,8 @@
+FROM ghcr.io/mcmastercce/bvd-103-mcmasterful-books/mcmasterful-books-docker:main
+
+WORKDIR /source
+
+COPY adapter/ ./adapter/
+COPY generated-client/ ./generated-client/
+
+EXPOSE 9080
